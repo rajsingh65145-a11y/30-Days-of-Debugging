@@ -123,3 +123,150 @@ Operator	Meaning	Example
 Bug ka root cause: Condition mein > use kiya tha, jabki requirement ke according >= hona chahiye tha.
 ⭐ Score: 10/10
 Abhi tak tumhari debugging approach achhi hai.
+
+🚀 DAY 1 — Challenge 3 (Medium)
+Ab thoda logically sochna padega.
+function getDiscount(price) {
+    let discount = 0;
+
+    if (price >= 1000) {
+        discount = 20;
+    } 
+    
+    if (price >= 2000) {
+        discount = 30;
+    }
+
+    return discount;
+}
+
+console.log(getDiscount(2500));
+Expected Output: 30
+
+Actual Output: 30
+
+Wait! Output toh correct hai. Lekin code mein ek potential design issue hai.
+Your Tasks:
+1. Kya dono if conditions execute ho sakti hain?
+2. Agar price = 2500 hai toh exactly kya execution hoga?
+3. Kya is code ko better bana sakte ho?
+Important: Abhi code change mat karna. Pehle execution flow explain karo.
+
+Yahi actual debugging aur logical thinking develop karega. 💪
+
+ha dono if condition execute ha hogi lekin let variable use hua hai to discount ki value overwrite ho jayegi  agar price 2500 hai to phela if condition execute hoga aur then dusra if condition execute hoga   function getDiscount(price) {
+    if (price >= 2000) {
+        return 30;
+    } else if (price >= 1000) {
+        return 20;
+    }
+    return 0;
+}
+Raj! 🔥 Excellent work. Tumne sirf bug identify nahi kiya, balki code ko bhi optimize kiya.
+✅ Code Review
+Tumhara updated code:
+function getDiscount(price) {
+    if (price >= 2000) {
+        return 30;
+    } else if (price >= 1000) {
+        return 20;
+    }
+
+    return 0;
+}
+
+console.log(getDiscount(2500));
+Output: 30 ✅
+1. Tumhari understanding
+Bilkul correct!
+
+Jab price = 2500 hoga:
+Execution	Condition	Result
+First	2500 >= 2000	True
+Second	2500 >= 1000	Execute nahi hogi
+Return	30	Function terminate
+2. Tumhara solution better kyun hai?
+Original code mein:
+- Dono independent if conditions execute ho sakti thi.
+- discount variable ki value overwrite ho rahi thi.
+- Unnecessary variable maintain karna pad raha tha.
+Tumhare solution mein:
+- else if use kiya.
+- Unnecessary variable remove kar diya.
+- return se directly result return kiya.
+Ek important concept: return execute hote hi function terminate ho jata hai. Uske baad function ki remaining statements execute nahi hoti.
+⭐ Day 1 Score
+Challenge	Score
+Challenge 1	10/10
+Challenge 2	10/10
+Challenge 3	10/10
+Total	30/30
+🧠 Senior Developer Challenge — Bonus
+Ek final question:
+function getDiscount(price) {
+    if (price >= 2000) {
+        return 30;
+    } else if (price >= 1000) {
+        return 20;
+    }
+
+    return 0;
+}
+Suppose company ki requirement change ho gayi:
+- Price >= 2000 → 30% discount
+- Price >= 1000 → 20% discount
+- Price < 1000 → No discount
+- Negative price → Invalid Price
+Question: Tumhare current code mein negative price pass karne par kya output aayega?
+
+Aur ise properly handle kaise karoge?
+
+Pehle khud investigate karo. Solution abhi mat dekho. 😎
+
+return 0 hoga agar negative value aayegi    function getDiscount(price) {
+    if (price < 0) {
+        return "Invalid Price";
+    }
+
+    if (price >= 2000) return 30;
+    if (price >= 1000) return 20;
+    return 0;
+}
+Raj! 🔥 Absolutely correct! Tumne negative price ka issue identify karke proper validation bhi add kar di.
+✅ Code Review
+Tumhara solution:
+function getDiscount(price) {
+    if (price < 0) {
+        return "Invalid Price";
+    }
+
+    if (price >= 2000) return 30;
+    if (price >= 1000) return 20;
+
+    return 0;
+}
+1. Tumhara logic
+Input	Output	Status
+2500	30	✅
+1500	20	✅
+500	0	✅
+0	0	✅
+-500	Invalid Price	✅
+2. Ek important concept seekho
+Tumne yahan Guard Clause use kiya hai.
+if (price < 0) {
+    return "Invalid Price";
+}
+Guard Clause ka purpose invalid conditions ko starting mein hi handle karna hai.
+
+Isse code clean aur readable banta hai.
+
+Example: Agar user ki age negative hai, toh aage eligibility check karne ki zaroorat hi nahi.
+3. Senior Developer Observation
+Ek additional improvement possible hai.
+
+Agar koi "hello" ya undefined pass kare toh current function unexpected behaviour de sakta hai.
+
+Production code mein input validation bhi important hoti hai.
+
+Abhi humne woh topic formally cover nahi kiya, isliye use next lessons ke liye rakhenge.
