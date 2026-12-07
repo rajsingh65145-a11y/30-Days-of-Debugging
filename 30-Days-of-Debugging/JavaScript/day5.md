@@ -379,3 +379,183 @@ Challenge	Topic	Status
 3	Promise Chaining	✅
 4	Async/Await + Try/Catch	✅
 Tumhari async JavaScript ki understanding achhi develop ho rahi hai.
+
+
+🚀 Challenge 5 — Hard
+Topic: API Fetching + Async/Await + Error Handling
+Ek developer React application mein users fetch karne ke liye ye function likhta hai:
+async function getUsers() {
+    let users = [];
+
+    try {
+        const response = fetch("https://jsonplaceholder.typicode.com/users");
+
+        const data = response.json();
+
+        users = data;
+
+        console.log("Users fetched successfully");
+    } catch (error) {
+        console.log("API Error:", error.message);
+    }
+
+    return users;
+}
+
+getUsers().then((users) => {
+    console.log("Users:", users);
+});
+Expected Behaviour
+- API se users fetch hone chahiye.
+- Users array mein store hone chahiye.
+- Success message print hona chahiye.
+- API fail hone par error handle hona chahiye.
+Tumhare Tasks
+1. Bugs identify karo.
+
+Code mein minimum 3 problems hain. Find them.
+
+2. Missing await identify karo.
+
+Kin statements mein await lagana zaroori hai aur kyun?
+
+3. Error handling check karo.
+
+Agar API request fail ho jaati hai, kya existing catch block error handle karega?
+
+4. Code fix karo.
+
+Function ko properly working banao.
+
+5. Dry Run:
+
+Explain karo ki corrected code mein execution kaise hoga:
+- API request start
+- Response receive
+- JSON parsing
+- Users store
+- Return users
+💡 Hints:
+- fetch() kya return karta hai?
+- response.json() kya return karta hai?
+- Promise ko variable mein store karne aur uski resolved value store karne mein kya difference hai?
+Important: Pehle khud attempt karo. Main abhi solution nahi dunga. 🔥
+
+Debugging: getUsers()
+1. Bugs
+Bug 1: fetch() pe await nahi hai.
+ fetch() ek Promise return karta hai, Response object nahi. Isliye response variable mein Promise store ho raha hai.
+
+Bug 2: response.json() pe await nahi hai.
+ response.json() bhi Promise return karta hai. Lekin us se pehle hi response.json call fail ho jaata hai, kyunki response Promise hai aur Promise pe .json() method hota hi nahi. Result: TypeError: response.json is not a function.
+
+Bug 3: response.ok check nahi hai.
+ fetch() sirf network failure pe reject hota hai (internet down, DNS fail). 404 ya 500 jaise HTTP errors pe wo reject nahi hota, to catch tak error pahunchta hi nahi.
+
+Bug 4 (bonus): Error swallow ho raha hai.
+ catch sirf log karke empty array return kar deta hai. Caller ko pata nahi chalta ki API fail hui ya sach mein koi users nahi the.
+
+Actual output abhi yeh aayega:
+API Error: response.json is not a function
+Users: []
+"Users fetched successfully" kabhi print nahi hoga.
+2. Missing await
+js
+const response = await fetch(url);   // network request complete hone tak wait
+const data = await response.json();  // body read + parse hone tak wait
+- Pehla await: fetch Promise deta hai. await ke bina hume Response nahi, pending Promise milta hai.
+- Doosra await: .json() body ko async read karta hai. await ke bina data ek Promise hoga, array nahi, aur users = data mein Promise store ho jaayega.
+Promise vs resolved value: const x = fetch(...) mein x ek vaada hai ki "baad mein value milegi". const x = await fetch(...) mein x wo actual value hai jo Promise resolve hone par mili.
+3. Kya existing catch error handle karega?
+Partially. Ye sirf tab kaam karta hai jab await ke saath use ho, kyunki try/catch sirf await kiye hue Promise ki rejection pakadta hai. Abhi await nahi hai, to network failure wali rejected Promise catch mein nahi aati (wo "unhandled promise rejection" ban jaati hai). Sirf sync TypeError hi pakda ja raha hai. Upar se HTTP errors (404/500) ka koi check hi nahi hai.
+4. Fixed Code
+js
+async function getUsers() {
+    let users = [];
+
+    try {
+        const response = await fetch("https://jsonplaceholder.typicode.com/users");
+
+        if (!response.ok) {
+            throw new Error(`HTTP Error: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        users = data;
+
+        console.log("Users fetched successfully");
+    } catch (error) {
+        console.log("API Error:", error.message);
+    }
+
+    return users;
+}
+
+getUsers().then((users) => {
+    console.log("Users:", users);
+});
+RAJ! 🔥🔥 Day 5 ka final challenge bhi tumne successfully solve kar diya!
+
+Tumhari debugging mein ab ek important improvement aa rahi hai: tum sirf syntax errors nahi, balki Promise behaviour, HTTP status handling aur error propagation bhi identify kar rahe ho.
+✅ Challenge 5 Evaluation
+Task	Result
+Missing await identify kiya	✅
+fetch() Promise behaviour	✅
+response.json() Promise behaviour	✅
+HTTP error handling (response.ok)	✅
+Error swallowing identify kiya	✅
+Corrected implementation	✅
+Score: 10/10 🎯
+Ek important correction
+Tumne likha:
+try/catch sirf await kiye hue Promise ki rejection pakadta hai.
+
+Isko thoda accurately samjho:
+- try/catch synchronous errors bhi catch karta hai.
+- Async Promise rejection ko catch karne ke liye await ya .catch() use karna hota hai.
+Example:
+try {
+    fetch("/api/users"); // Rejection catch nahi hogi
+} catch (error) {
+    console.log(error);
+}
+Correct:
+try {
+    await fetch("/api/users"); // Rejection catch hogi
+} catch (error) {
+    console.log(error);
+}
+Professional improvement 💡
+Tumhare fixed code mein ek design decision hai:
+catch (error) {
+    console.log("API Error:", error.message);
+}
+
+return users;
+Iska matlab API fail hone par bhi function empty array return karega.
+
+Production applications mein kabhi-kabhi better approach hoti hai error ko caller tak propagate karna:
+async function getUsers() {
+    try {
+        const response = await fetch("/api/users");
+
+        if (!response.ok) {
+            throw new Error(`HTTP Error: ${response.status}`);
+        }
+
+        return await response.json();
+
+    } catch (error) {
+        console.error("API Error:", error.message);
+        throw error; // Caller ko bhi error milega
+    }
+}
+Isse UI decide kar sakti hai ki error message dikhana hai, retry button dena hai ya kuch aur.
+🏆 DAY 5 COMPLETED!
+Challenge	Topic	Status
+1	setTimeout & Execution Order	✅
+2	Promise vs setTimeout	✅
+3	Promise Chaining	✅
+4	Async/Await + Try/Catch	✅
+5	Real-World API Debugging	✅
