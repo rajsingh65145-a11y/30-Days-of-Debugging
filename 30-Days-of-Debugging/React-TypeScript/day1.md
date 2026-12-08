@@ -749,3 +749,109 @@ Challenge	Topic	Score
 5	React.memo	10/10
 6	useMemo + useCallback	10/10
 Total: 60/60 🎯
+
+
+.
+🐛 Buggy Code
+import { useState } from "react";
+
+function Notifications() {
+    const [notifications, setNotifications] = useState(0);
+
+    return (
+        <div>
+            <h1>Notifications</h1>
+
+            {notifications && (
+                <h2>You have {notifications} new notifications!</h2>
+            )}
+
+            <button onClick={() => setNotifications(prev => prev + 1)}>
+                Add Notification
+            </button>
+
+            <button onClick={() => setNotifications(0)}>
+                Reset
+            </button>
+        </div>
+    );
+}
+
+export default Notifications;
+Problem
+Jab notifications = 0 hota hai, expected output:
+Notifications
+
+Add Notification
+Reset
+Lekin actual output:
+Notifications
+0
+
+Add Notification
+Reset
+Screen par unwanted 0 render ho raha hai.
+🎯 Tumhare tasks
+1. && operator React mein kaise work karta hai?
+2. Jab notifications = 0 hota hai, tab 0 screen par kyu render hota hai?
+3. && aur ternary operator (? :) mein kya difference hai?
+4. Is bug ko fix karne ke 2 different ways batao.
+Hint 💡
+JavaScript mein:
+console.log(0 && "Hello"); 
+// 0
+
+console.log(1 && "Hello"); 
+// "Hello"
+Socho React ko 0 milne par wo kya karega?
+
+Pehle apna analysis aur code fix likho. 💪
+
+1. && operator React mein kaise kaam karta hai?
+JavaScript mein a && b ka matlab hai:
+- Agar a falsy hai, to a hi return hota hai (b evaluate nahi hota).
+- Agar a truthy hai, to b return hota hai.
+Yaani && boolean nahi, balki ek actual value return karta hai. React JSX ke andar jo bhi expression hota hai, uski value ko render karne ki koshish karta hai.
+2. 0 screen par kyu render hota hai?
+Jab notifications = 0:
+
+js
+0 && <h2>...</h2>   // result: 0
+0 falsy hai, to && short-circuit karke 0 return kar deta hai. Ab React ko JSX mein {0} mil gaya.
+
+React in values ko render nahi karta: false, null, undefined, true
+
+Lekin ye values render karta hai: 0, NaN, "" (empty string dikhta nahi, par 0 number hai to text ban jaata hai)
+
+Isliye 0 ek valid number hai aur React use text ki tarah screen par dikha deta hai. Yahi tumhara unwanted 0 hai.
+3. && vs ternary (? :)
+	&&	Ternary ? :
+Syntax	cond && <A />	cond ? <A /> : <B />
+Branches	Sirf ek (true case)	Dono (true aur false)
+False case mein	Condition ki apni value return hoti hai	Tum khud decide karte ho (null, fallback UI)
+Risk	0 / NaN render ho sakta hai	Predictable, kyunki dono outcomes explicit hain
+Use kab karein	Simple "show ya kuch nahi"	Jab else-case bhi chahiye ya value ka type uncertain ho
+Ternary mein false branch tum explicitly likhte ho (jaise null), isliye accidental 0 nahi aata.
+4. Fix karne ke 2 tarike
+Tarika 1: Condition ko boolean banao
+
+jsx
+{notifications > 0 && (
+    <h2>You have {notifications} new notifications!</h2>
+)}
+Ya phir:
+
+jsx
+{Boolean(notifications) && (
+    <h2>You have {notifications} new notifications!</h2>
+)}
+// ya: {!!notifications && (...)}
+Ab notifications > 0 ka result false hoga (number nahi), aur React false ko render nahi karta.
+
+Tarika 2: Ternary use karo
+
+jsx
+{notifications ? (
+    <h2>You have {notifications} new notifications!</h2>
+) : null}
+Yahan 0 falsy hai to seedha null return hota hai, jo kuch render nahi karta.
